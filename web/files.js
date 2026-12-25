@@ -1,4 +1,8 @@
-const VERSION = 'e35fdbb82a81';
+const VERSION = '9c5a9c7cf45d';
+const BIG = {
+ "sample/thingiprint-80.partcam": "3b3114733410",
+ "vendor/ort/ort-wasm-simd-threaded.wasm": "4b884c203b0f"
+};
 const FILES = [
  "./",
  "app.css",
@@ -37,9 +41,7 @@ const FILES = [
  "sample/photos/37966-2.jpg",
  "sample/photos/37966-3.jpg",
  "sample/photos/photos.json",
- "sample/thingiprint-80.partcam",
  "vendor/ort/ort-wasm-simd-threaded.mjs",
- "vendor/ort/ort-wasm-simd-threaded.wasm",
  "vendor/ort/ort.wasm.min.mjs",
  "vendor/qrcode.mjs"
 ];

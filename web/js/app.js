@@ -207,7 +207,7 @@ function draw(b) {
   drawStage(a, b); drawAnswer(a, b);
 }
 function drawStage(a) {
-  $('start').hidden = !!mode; $('video').hidden = mode !== 'camera'; $('photo').hidden = mode !== 'photo'; $('stop').hidden = !mode; $('more').hidden = !mode;
+  $('start').hidden = !!mode; $('stage').classList.toggle('idle', !mode); $('video').hidden = mode !== 'camera'; $('photo').hidden = mode !== 'photo'; $('stop').hidden = !mode; $('more').hidden = !mode;
   $('more').lastElementChild.textContent = mode === 'photo' ? 'Add a photo' : 'Use a photo'; $('more').setAttribute('aria-label', $('more').lastElementChild.textContent);
   $('light').hidden = !(mode === 'camera' && track?.getCapabilities?.().torch);
   let box = null;
@@ -226,7 +226,7 @@ function drawStage(a) {
   f.hidden = !box;
   if (box) {
     const i = 5, W = $('stage').clientWidth, H = $('stage').clientHeight, x0 = Math.max(i, box[0]), y0 = Math.max(i, box[1]), x1 = Math.min(W - i, box[0] + box[2]), y1 = Math.min(H - i, box[1] + box[2]);
-    f.className = a?.state || ''; Object.assign(f.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' });
+    f.className = confirmed ? 'sure' : a?.state || ''; Object.assign(f.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' });
   }
   const tiles = [];
   if (mode === 'photo') photos.forEach((q, i) => tiles.push(h('button', { type: 'button', 'aria-label': `Show photo ${i + 1}`, 'aria-pressed': String(i === shown), onclick: () => { shown = i; draw(); } }, h('img', { alt: '', src: tiny(q) }))));
@@ -238,7 +238,8 @@ function tiny(q) { if (!q.tiny) { const c = document.createElement('canvas'), s 
 
 let last = '';
 function block(state, chip, title, why, ...more) {
-  return [h('span', { class: 'chip ' + state }, state === 'sure' && icon('check'), chip), h('div', {}, h('h1', {}, title), h('p', { class: 'why' }, why)), ...more];
+  const part = pack.parts.find(p => p.name === title);
+  return [h('span', { class: 'chip ' + state }, state === 'sure' && icon('check'), chip), h('div', {}, h('h1', {}, title), part?.about?.title && h('p', { class: 'about' }, part.about.title), h('p', { class: 'why' }, why)), ...more];
 }
 function drawAnswer(a, b) {
   const R = $('result'), P = pack.parts;
@@ -266,7 +267,7 @@ function drawAnswer(a, b) {
   const tag = i => i === a.top ? (alike.length ? 'Same as ' + alike.map(k => P[k].name).join(', ') : '') : P[a.top].mirror.includes(i) ? 'Mirrored twin' : P[a.top].shape.includes(i) ? 'Other size' : '';
   const key = ['a', chip, title, why, pick, cands, E.length, a.ask, mode].join('|');
   show(key, () => block(state, chip, title, why,
-    h('div', { class: 'cands' }, cands.map(i => h('button', { class: 'cand', type: 'button', 'aria-pressed': String(i === pick), onclick: () => { chosen = i; draw(); } }, pictureOf(i), h('span', {}, h('span', { class: 'n' }, h('span', {}, P[i].name), h('i', {}, tag(i))), h('span', { class: 'meter' }, h('i')))))),
+    h('div', { class: 'cands' }, cands.map(i => h('button', { class: 'cand', type: 'button', 'aria-pressed': String(i === pick), onclick: () => { chosen = i; draw(); } }, pictureOf(i), h('span', {}, h('span', { class: 'n' }, h('span', {}, P[i].name), h('i', {}, tag(i))), P[i].about?.title && h('small', {}, P[i].about.title), h('span', { class: 'meter' }, h('i')))))),
     h('div', { class: 'acts' }, h('button', { class: 'ink', type: 'button', onclick: () => yes(chosen ?? E.answer(mode === 'camera').top) }, own || a.state !== 'unsure' ? 'This is it' : `It is ${p.name}`), h('button', { class: 'line', type: 'button', onclick: () => { E.reject(); chosen = null; draw(); } }, 'Not this')),
     h('div', { class: 'links' }, a.ask.length > 0 && h('button', { class: 'link', type: 'button', onclick: () => { asking = a.ask.slice(0, 2); chosen = asking[0]; typed = ''; draw(); } }, 'Measure it'), E.length > 0 && h('button', { class: 'link', type: 'button', onclick: () => { E.length = 0; draw(); } }, `Forget ${mm(E.length)} mm`), again())),
     a.state === 'unsure' && !own ? `${chip}. ${title}` : `${chip}: ${p.name}`);
@@ -364,7 +365,16 @@ async function tries() {
 }
 
 route();
+/** The offline copy starts first, so that it can keep the large files as they are loaded. Without it the page works too. */
+async function offline() {
+  const s = navigator.serviceWorker;
+  if (!s || !isSecureContext) return;
+  const mine = s.controller || new Promise(y => s.addEventListener('controllerchange', y, { once: true }));
+  await s.register('sw.js');
+  await mine;
+}
 (async () => {
+  await Promise.race([offline().catch(() => {}), new Promise(y => setTimeout(y, 6000))]);
   try { sets = await store.packs(); } catch { sets = []; }
   let want = ''; try { want = localStorage.set || ''; } catch { /* private mode */ }
   await switchTo(want);
@@ -373,4 +383,3 @@ route();
   new MutationObserver(own).observe($('list'), { childList: true });
   document.documentElement.dataset.ready = '1';
 })();
-if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

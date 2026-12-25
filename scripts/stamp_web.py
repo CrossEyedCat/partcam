@@ -16,8 +16,9 @@ def stamp() -> str:
     h = hashlib.sha256()
     for p in files + [W / "sw.js"]:
         h.update(p.relative_to(W).as_posix().encode() + p.read_bytes())
-    names = ["./"] + [p.relative_to(W).as_posix() for p in files]
-    return f"const VERSION = '{h.hexdigest()[:12]}';\nconst FILES = {json.dumps(names, indent=1)};\n"
+    big = {p.relative_to(W).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()[:12] for p in files if p.stat().st_size > 2e6}
+    names = ["./"] + [n for n in (p.relative_to(W).as_posix() for p in files) if n not in big]
+    return f"const VERSION = '{h.hexdigest()[:12]}';\nconst BIG = {json.dumps(big, indent=1)};\nconst FILES = {json.dumps(names, indent=1)};\n"
 
 
 if __name__ == "__main__":

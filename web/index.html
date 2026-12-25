@@ -21,7 +21,7 @@
 </header>
 
 <main id="scan" class="page" hidden>
-  <section class="stage" id="stage" aria-label="Camera">
+  <section class="stage idle" id="stage" aria-label="Camera">
     <video id="video" playsinline muted hidden></video>
     <canvas id="photo" role="img" hidden></canvas>
     <div id="frame" aria-hidden="true" hidden></div>
@@ -63,7 +63,7 @@
   <aside aria-label="Your sets">
     <div><h2>Your sets</h2><div id="list"></div><button id="open2" class="lime wide" type="button">Open a .partcam file</button></div>
     <div><h2>Make a set of your own</h2>
-      <p>Put the STL, OBJ or 3MF files of your parts in one folder. A computer with an NVIDIA card (8 GB) learns them and writes one file for this page and the Android app.</p>
+      <p>Put the STL, OBJ or 3MF files of your parts in one folder. A computer with an NVIDIA card learns them and writes one file for this page and the Android app. For 87 parts training took 2.3 GB of graphics memory on an RTX 4070.</p>
       <ol class="steps"><li>Get the tool<pre><code>git clone https://github.com/CrossEyedCat/partcam
 cd partcam
 pip install -r requirements.txt</code></pre></li><li>Make the file<pre><code>python -m partcam make my_parts my_parts.partcam --name "My parts"</code></pre></li><li>Open it here. The parts never leave your devices.</li></ol></div>

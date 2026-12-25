@@ -73,6 +73,7 @@ test('photos, confirm, undo, export, reload', async () => {
   await shot(p, 'site-scan-sure');
   await p.click('text=This is it');
   await p.waitForSelector('text=Confirmed');
+  assert.ok(await p.isVisible('#frame.sure'));
   assert.match(await p.innerText('#found'), /1 of 80/);
   await p.click('text=Undo');
   await answered(p);
@@ -171,4 +172,28 @@ test('works offline after the first visit', async () => {
   assert.equal(await p.innerText('.cand:first-child .n span'), '37743');
   await c.close();
   server = await serve();
+});
+
+test('small phones: nothing covers the start text', async () => {
+  for (const [width, height] of [[390, 844], [320, 568]]) {
+    const { c, p } = await open({ width, height });
+    const r = await p.evaluate(() => {
+      const box = e => e.getBoundingClientRect(), S = box(document.querySelector('#stage')), top = box(document.querySelector('#setname')).bottom;
+      return { side: document.documentElement.scrollWidth <= innerWidth, top, all: [...document.querySelectorAll('#start h2, #start p, #start button')].map(e => { const b = box(e); return [b.top - top, S.bottom - 28 - b.bottom, b.left, innerWidth - b.right].every(v => v >= 0); }) };
+    });
+    assert.ok(r.side); assert.ok(r.all.length >= 9 && r.all.every(Boolean), `${width}: ${JSON.stringify(r)}`);
+    if (width === 320) await shot(p, 'site-phone-small');
+    await c.close();
+  }
+});
+
+test('the first visit loads every file once', async () => {
+  const s = await serve(), c = await browser.newContext(), p = await c.newPage();
+  await p.goto(s.url); await p.waitForSelector('html[data-ready]');
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.waitForFunction(async () => (await (await caches.open('partcam-big')).keys()).length === 2);
+  const twice = Object.entries(s.sent).filter(([f, n]) => n > 1 && f !== '/index.html');
+  assert.deepEqual(twice, []);
+  assert.ok(s.sent['/sample/thingiprint-80.partcam'] === 1 && s.sent['/vendor/ort/ort-wasm-simd-threaded.wasm'] === 1);
+  await c.close(); s.close();
 });
