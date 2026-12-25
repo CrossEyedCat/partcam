@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# data, weights, meshes and generated files never go to git
+/data/
+/weights/
+/runs/
+*.stl
+*.STL
+*.npy
+*.npz
+*.pt
+*.pth
+*.safetensors
+*.onnx
