@@ -1,0 +1,11 @@
+{
+  "name": "partcam-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests of the site. The site itself needs no build step and no packages.",
+  "scripts": {
+    "test": "node --test tests/web/unit.test.mjs",
+    "test:browser": "node --test tests/web/browser.test.mjs"
+  },
+  "devDependencies": { "playwright-core": "1.66.1" }
+}

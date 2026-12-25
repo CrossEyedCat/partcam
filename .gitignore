@@ -16,3 +16,4 @@ __pycache__/
 *.safetensors
 *.onnx
 /secrets/
+node_modules/

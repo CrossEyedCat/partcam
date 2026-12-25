@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Partcam</title>
+<meta name="description" content="Point the camera at a 3D-printed part and see which model it is. Works offline, photos stay on your device.">
+<meta name="theme-color" content="#2b56d6">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <span class="logo"><img src="icons/icon.svg" alt="" width="30" height="30">Partcam</span>
+  <nav aria-label="Main"><a href="#scan" data-page="scan"><svg><use href="icons/ui.svg#scan"/></svg><span>Scan</span></a><a href="#sets" data-page="sets"><svg><use href="icons/ui.svg#box"/></svg><span>Sets</span></a></nav>
+  <button id="phone" class="line small" type="button"><svg><use href="icons/ui.svg#phone"/></svg>Open on phone</button>
+</header>
+
+<main id="scan" class="page" hidden>
+  <section class="stage" id="stage" aria-label="Camera">
+    <video id="video" playsinline muted hidden></video>
+    <canvas id="photo" role="img" hidden></canvas>
+    <div id="frame" aria-hidden="true" hidden></div>
+    <div class="top">
+      <a class="dark" href="#sets" id="setname" aria-label="Change the set"><span></span><svg><use href="icons/ui.svg#down"/></svg></a>
+      <span class="gap"></span>
+      <button class="dark round" id="light" type="button" aria-label="Turn the light on" aria-pressed="false" hidden><svg><use href="icons/ui.svg#light"/></svg></button>
+      <button class="dark round" id="stop" type="button" aria-label="Close the picture" hidden><svg><use href="icons/ui.svg#close"/></svg></button>
+    </div>
+    <div class="start" id="start">
+      <h2>Which part is it?</h2>
+      <p id="intro">Point the camera at one part, or use a photo of it. Everything stays on your device.</p>
+      <div class="row"><button class="lime" id="camera" type="button"><svg><use href="icons/ui.svg#scan"/></svg>Start the camera</button><button class="white" type="button" data-photo><svg><use href="icons/ui.svg#photo"/></svg>Use a photo</button></div>
+      <div id="try" hidden><p>No part at hand? Try photos of a real one:</p><div class="tries"></div></div>
+    </div>
+    <div class="bottom">
+      <div class="views" id="views" role="group" aria-label="Views so far"></div>
+      <button class="dark" id="more" type="button" data-photo hidden><svg><use href="icons/ui.svg#photo"/></svg><span>Use a photo</span></button>
+    </div>
+  </section>
+  <section class="answer" aria-label="Answer">
+    <div id="live" class="sr" role="status"></div>
+    <div id="result"></div>
+    <div id="found" hidden></div>
+  </section>
+</main>
+
+<main id="sets" class="page" hidden>
+  <section class="parts" aria-label="Parts">
+    <div class="head"><div><h1 id="title"></h1><p id="count"></p></div>
+      <button id="open" class="lime round" type="button" aria-label="Open another .partcam file"><svg><use href="icons/ui.svg#plus"/></svg></button>
+      <label class="search"><svg><use href="icons/ui.svg#find"/></svg><span class="sr">Find a part</span><input id="q" type="search" placeholder="Find a part" autocomplete="off"></label></div>
+    <div class="table" role="table" aria-label="Parts in this set">
+      <div class="tr th" role="row"><span role="columnheader">Part</span><span role="columnheader">Size, mm</span><span role="columnheader">Copies</span><span role="columnheader">Check</span></div>
+      <div id="rows" role="rowgroup"></div>
+    </div>
+    <p id="credit" class="fine"></p>
+  </section>
+  <aside aria-label="Your sets">
+    <div><h2>Your sets</h2><div id="list"></div><button id="open2" class="lime wide" type="button">Open a .partcam file</button></div>
+    <div><h2>Make a set of your own</h2>
+      <p>Put the STL, OBJ or 3MF files of your parts in one folder. A computer with an NVIDIA card (8 GB) learns them and writes one file for this page and the Android app.</p>
+      <ol class="steps"><li>Get the tool<pre><code>git clone https://github.com/CrossEyedCat/partcam
+cd partcam
+pip install -r requirements.txt</code></pre></li><li>Make the file<pre><code>python -m partcam make my_parts my_parts.partcam --name "My parts"</code></pre></li><li>Open it here. The parts never leave your devices.</li></ol></div>
+    <p class="fine">This page works offline after the first visit. Sets, photos and answers are kept in this browser only.</p>
+  </aside>
+</main>
+
+<dialog id="qr" aria-labelledby="qrh"><h2 id="qrh">Open on phone</h2><div id="code"></div><p id="link"></p><p>The camera needs a page address that starts with https. There is also an <a id="apk" href="https://github.com/CrossEyedCat/partcam/releases/latest" target="_blank" rel="noopener">Android app</a>.</p><button class="ink" type="button" data-close>Close</button></dialog>
+<input id="files" type="file" accept="image/*" multiple hidden>
+<input id="packfile" type="file" accept=".partcam,application/zip,application/octet-stream" hidden>
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
