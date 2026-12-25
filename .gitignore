@@ -17,3 +17,9 @@ __pycache__/
 *.onnx
 /secrets/
 node_modules/
+/android/.gradle/
+/android/.kotlin/
+/android/**/build/
+/android/local.properties
+*.jks
+*.keystore
