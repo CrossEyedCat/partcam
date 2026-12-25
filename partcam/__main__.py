@@ -2,7 +2,7 @@
 
     python -m partcam make <folder with STL, OBJ, 3MF or PLY> <out.partcam> --name "Desk lamp arm"
 
-Steps: import, render, train, pack. Needs a GPU with 8 GB for training; `--device cpu --renderer soft --steps 20` only checks the path.
+Steps: import, render, train, pack. Training needs an NVIDIA card (87 parts took 2.3 GB of its memory); `--device cpu --renderer soft --steps 20` only checks the path.
 Work files go to <out>.work and are reused when the command runs again.
 """
 import argparse

@@ -18,7 +18,7 @@ C.cases.forEach((c, k) => test(`evidence case ${k}`, () => {
     else E.confirm(v);
     const a = E.answer(c.camera), w = c.expect[i];
     if (!w) return assert.equal(a, null);
-    for (const q of ['state', 'top', 'second', 'views', 'ask']) assert.deepEqual(a[q], w[q], `step ${i} ${q}`);
+    for (const q of ['state', 'seen', 'top', 'second', 'views', 'ask']) assert.deepEqual(a[q], w[q], `step ${i} ${q}`);
     assert.ok(Math.abs(a.p - w.p) < 1e-5 && Math.abs(a.gap - w.gap) < 1e-5);
   });
 }));

@@ -19,14 +19,14 @@ interface Shape {
 
 enum class State { SURE, LIKELY, UNSURE }
 
-class Answer(val state: State, val top: Int, val p: Double, val gap: Double, val second: Int?, val views: Int, val ask: List<Int>, val post: DoubleArray)
+class Answer(val state: State, val seen: Boolean, val top: Int, val p: Double, val gap: Double, val second: Int?, val views: Int, val ask: List<Int>, val post: DoubleArray)
 
 /** The surest crop of one picture. `view` is set when the picture was counted. */
-class Seen(val i: Int, val m: Double, val p: DoubleArray, val e: FloatArray, var none: Boolean = false, var view: Evidence.View? = null)
+class Seen(val i: Int, val m: Double, val n: Double, val p: DoubleArray, val e: FloatArray, var none: Boolean = false, var view: Evidence.View? = null)
 
 /** Evidence over several looks at one part. Port of partcam/evidence.py; tests/evidence_cases.json checks both. */
 class Evidence(private val parts: List<Shape>, private val sure: Map<String, Double>) {
-    class View(val e: FloatArray, var lp: DoubleArray) {
+    class View(val e: FloatArray, var lp: DoubleArray, var no: Double) {
         var n = 1
         var picture: Any? = null
     }
@@ -61,7 +61,7 @@ class Evidence(private val parts: List<Shape>, private val sure: Map<String, Dou
             if (skip.any { dot(it, b.e) > MERGE }) return b
             skip = emptyList()
         }
-        val fresh = View(b.e, DoubleArray(b.p.size) { max(ln(max(b.p[it], 1e-30)), FLOOR) })
+        val fresh = View(b.e, DoubleArray(b.p.size) { max(ln(max(b.p[it], 1e-30)), FLOOR) }, ln(max(b.n, 1e-9)))
         if (camera && views.isNotEmpty()) { // another part was put down without an empty frame between
             if (b.m > SWAP_P && posterior(false)[top(b.p)] < SWAP_POST) {
                 odd += fresh
@@ -82,6 +82,7 @@ class Evidence(private val parts: List<Shape>, private val sure: Map<String, Dou
             v.n++
             val k = min(v.n, 6)
             v.lp = DoubleArray(v.lp.size) { v.lp[it] + (fresh.lp[it] - v.lp[it]) / k }
+            v.no += (fresh.no - v.no) / k
         } else {
             views += fresh
             if (views.size > MOST_VIEWS) views.removeAt(0)
@@ -124,7 +125,9 @@ class Evidence(private val parts: List<Shape>, private val sure: Map<String, Dou
         val own = same.maxOf { net[it] }
         val rest = net.indices.filter { it !in same && it !in rejected }.maxOfOrNull { net[it] }
         val gap = if (rest != null) (own - rest) / n else 0.0
-        val certain = gap >= sure.getValue(min(n, 3).toString()) && rejected.isEmpty() && (!camera || views.sumOf { it.n } >= LEAST_FRAMES)
+        // "nothing in frame" of the chosen crops, geometric mean over the views: a room or a stranger is no part of the set
+        val seen = exp(views.sumOf { it.no } / n) <= (sure["none"] ?: EMPTY)
+        val certain = seen && gap >= sure.getValue(min(n, 3).toString()) && rejected.isEmpty() && (!camera || views.sumOf { it.n } >= LEAST_FRAMES)
         val p = same.sumOf { post[it] }
         var ask = emptyList<Int>()
         if (length == 0.0 && !certain) { // a picture has no scale, a ruler has
@@ -135,7 +138,7 @@ class Evidence(private val parts: List<Shape>, private val sure: Map<String, Dou
                 if (abs(a - b) > max(2.0, 0.08 * max(a, b))) ask = listOf(second)
             }
         }
-        return Answer(if (certain) State.SURE else if (p > LIKELY) State.LIKELY else State.UNSURE, first, p, gap, second, n, if (ask.isEmpty()) ask else listOf(first) + ask, post)
+        return Answer(if (certain) State.SURE else if (seen && p > LIKELY) State.LIKELY else State.UNSURE, seen, first, p, gap, second, n, if (ask.isEmpty()) ask else listOf(first) + ask, post)
     }
 
     fun reject() {
@@ -163,6 +166,7 @@ class Evidence(private val parts: List<Shape>, private val sure: Map<String, Dou
         private const val SWAP_LOOKS = 4
         private const val MOST_VIEWS = 10
         private const val LEAST_FRAMES = 3
+        private const val EMPTY = 0.02 // most "nothing in frame" that LIKELY and SURE allow, when the pack does not say
 
         fun dot(a: FloatArray, b: FloatArray): Double {
             var s = 0.0
@@ -190,7 +194,7 @@ class Evidence(private val parts: List<Shape>, private val sure: Map<String, Dou
                 val m = q.max()
                 if (best == null || m > best!!.m) {
                     val s = max(q.sum(), 1e-9)
-                    best = Seen(i, m, DoubleArray(q.size) { q[it] / s }, l.e)
+                    best = Seen(i, m, p.last(), DoubleArray(q.size) { q[it] / s }, l.e)
                 }
             }
             return best!!.also { it.none = lone > NONE }

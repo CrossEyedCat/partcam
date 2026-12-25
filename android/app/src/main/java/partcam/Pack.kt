@@ -79,7 +79,7 @@ class Pack(val id: String, val name: String, val note: String, val input: Int, v
                 fun floats(k: String) = m.getJSONArray(k).let { a -> FloatArray(3) { a.getDouble(it).toFloat() } }
                 val s = j.getJSONObject("sure")
                 return Pack(digest.digest().take(8).joinToString("") { "%02x".format(it) }, j.getString("name"), j.optString("note"), m.getInt("input"), floats("mean"), floats("std"),
-                    listOf("1", "2", "3").associateWith { s.getDouble(it) }, parts, files.getValue(m.getString("file")))
+                    listOf("1", "2", "3").associateWith { s.getDouble(it) } + (if (s.has("none")) mapOf("none" to s.getDouble("none")) else emptyMap()), parts, files.getValue(m.getString("file")))
             } catch (e: Exception) {
                 throw Bad("The file is damaged")
             }

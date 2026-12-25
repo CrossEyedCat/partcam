@@ -26,10 +26,10 @@ def answers(job):
             E.look(list(zip(z[i], e[i])))
         a = E.answer()
         if a is None:
-            out.append((-1, False, False, "none"))
+            out.append((-1, False, False, "none", False))
         else:
             five = np.argsort(-E.posterior(), kind="stable")[:5]
-            out.append((a["top"], t in E.twins(a["top"]), t in five, a["state"]))
+            out.append((a["top"], t in E.twins(a["top"]), t in five, a["state"], not a["seen"] and a["p"] > evidence.LIKELY))
     return name, n, out
 
 
@@ -74,11 +74,12 @@ if __name__ == "__main__":
     for (k, n), a in A.items():
         t, one = P.subsets(y, n)[1], np.ones(len(a))
         ok, five, st = np.array([x[1] for x in a]), np.array([x[2] for x in a]), np.array([x[3] for x in a])
-        s = st == "sure"
+        s, l, lost = st == "sure", st == "likely", np.array([x[4] for x in a])
         row = dict(by=k, photos=n, objects=len(set(t.tolist())), groups=len(t), top1=P.bootstrap(ok, one, t), top5=P.bootstrap(five, one, t), sure_right=P.bootstrap(ok & s, s, t), sure_share=P.bootstrap(s, one, t),
-                   sure_groups=int(s.sum()), sure_wrong=int((s & ~ok).sum()), sure_wrong_objects=len(set(t[s & ~ok].tolist())), none=int((st == "none").sum()))
+                   sure_groups=int(s.sum()), sure_wrong=int((s & ~ok).sum()), sure_wrong_objects=len(set(t[s & ~ok].tolist())), none=int((st == "none").sum()),
+                   likely_right=P.bootstrap(ok & l, l, t), likely_share=P.bootstrap(l, one, t), refused=int(lost.sum()), refused_right=int((lost & ok).sum()))
         out["rows"].append(row)
-        print(f"{part} {k:8s} {n} photo(s), {row['objects']} objects, {len(t)} groups: top-1 {pc(row['top1'])}  top-5 {pc(row['top5'])}  sure: right {pc(row['sure_right'])}, share {pc(row['sure_share'])}, wrong {row['sure_wrong']} of {row['sure_groups']} ({row['sure_wrong_objects']} objects), none {row['none']}")
+        print(f"{part} {k:8s} {n} photo(s), {row['objects']} objects, {len(t)} groups: top-1 {pc(row['top1'])}  top-5 {pc(row['top5'])}  sure: right {pc(row['sure_right'])}, share {pc(row['sure_share'])}, wrong {row['sure_wrong']} of {row['sure_groups']} ({row['sure_wrong_objects']} objects), none {row['none']}; likely: right {pc(row['likely_right'])}, share {pc(row['likely_share'])}; held back by the empty-scene limit {row['refused']}, of these right {row['refused_right']}")
     out["same_answer"] = {f"{a} = {b}": float(np.mean([p[0] == q[0] for p, q in zip(A[a, 1], A[b, 1])])) for a, b in (("site", "app"), ("site", "pytorch"), ("app", "pytorch")) if (b, 1) in A}
     print("same answer for one photo:", out["same_answer"], " ms per photo, median and 90 %:", out["ms"])
     json.dump(out, open(f"runs/result_shipped_{part}.json", "w"), indent=1)

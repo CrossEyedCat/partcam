@@ -11,6 +11,7 @@ NONE, MERGE, LIKELY = 0.5, 0.9, 0.55
 KNN_WEIGHT, KNN_FROM = 4.0, 0.85  # confirmed looks of earlier parts
 SWAP_P, SWAP_POST, SWAP_LOOKS = 0.6, 0.02, 4
 MOST_VIEWS, LEAST_FRAMES = 10, 3
+EMPTY = 0.02  # most "nothing in frame" that "Likely" and "Sure" allow, when the pack does not say
 
 
 def softmax(z):
@@ -20,7 +21,7 @@ def softmax(z):
 
 
 def surest(looks):
-    """Of several crops of one picture keep the one with the most certain part. -> dict(i, m, p, e, none)"""
+    """Of several crops of one picture keep the one with the most certain part. -> dict(i, m, p, e, n, none)"""
     best, lone = None, 1.0
     for i, (z, e) in enumerate(looks):
         p = softmax(z)
@@ -28,14 +29,14 @@ def surest(looks):
         lone = min(lone, n)
         m = q.max()
         if best is None or m > best["m"]:
-            best = dict(i=i, m=float(m), p=q / max(q.sum(), 1e-9), e=np.asarray(e, float))
+            best = dict(i=i, m=float(m), n=float(n), p=q / max(q.sum(), 1e-9), e=np.asarray(e, float))
     best["none"] = bool(lone > NONE)
     return best
 
 
 class Evidence:
     def __init__(self, parts, sure):
-        """parts: dicts with size (mm, longest first), same, mirror, shape (indices). sure: {"1": gap, "2": gap, "3": gap}"""
+        """parts: dicts with size (mm, longest first), same, mirror, shape (indices). sure: {"1": gap, "2": gap, "3": gap, "none": limit}"""
         self.parts, self.sure, self.shots = parts, sure, []
         self.clear()
 
@@ -55,7 +56,8 @@ class Evidence:
                 return b
             self.skip = []
         lp = np.maximum(np.log(np.maximum(b["p"], 1e-30)), FLOOR)
-        new = dict(e=b["e"], lp=lp, n=1)
+        no = float(np.log(max(b["n"], 1e-9)))
+        new = dict(e=b["e"], lp=lp, no=no, n=1)
         if camera and self.views:  # another part was put down without an empty frame between
             if b["m"] > SWAP_P and self.posterior(length=False)[int(np.argmax(b["p"]))] < SWAP_POST:
                 self.odd.append(new)
@@ -69,6 +71,7 @@ class Evidence:
         if near is not None and float(near["e"] @ b["e"]) > MERGE:  # the same side again: average, do not count twice
             near["n"] += 1
             near["lp"] = near["lp"] + (lp - near["lp"]) / min(near["n"], 6)
+            near["no"] += (no - near["no"]) / min(near["n"], 6)
         else:
             self.views = (self.views + [new])[-MOST_VIEWS:]
         return b
@@ -98,7 +101,7 @@ class Evidence:
         return {i, *self.parts[i]["same"]}
 
     def answer(self, camera=False):
-        """-> None without a view, else dict(state sure|likely|unsure, top, p, gap, second, views, ask)"""
+        """-> None without a view, else dict(state sure|likely|unsure, seen, top, p, gap, second, views, ask)"""
         if not self.views or len(self.rejected) >= len(self.parts):
             return None
         n, post, net = len(self.views), self.posterior(), self._sum(True, False)
@@ -109,8 +112,10 @@ class Evidence:
         p = float(sum(post[i] for i in same))
         rest = [net[i] for i in range(len(net)) if i not in same and i not in self.rejected]
         gap = float((max(net[i] for i in same) - max(rest)) / n) if rest else 0.0
-        sure = gap >= self.sure[str(min(n, 3))] and not self.rejected and (not camera or sum(v["n"] for v in self.views) >= LEAST_FRAMES)
-        state = "sure" if sure else "likely" if p > LIKELY else "unsure"
+        # "nothing in frame" of the chosen crops, geometric mean over the views: a room or a stranger is no part of the set
+        seen = float(np.exp(np.mean([v["no"] for v in self.views]))) <= self.sure.get("none", EMPTY)
+        sure = seen and gap >= self.sure[str(min(n, 3))] and not self.rejected and (not camera or sum(v["n"] for v in self.views) >= LEAST_FRAMES)
+        state = "sure" if sure else "likely" if seen and p > LIKELY else "unsure"
         # parts of one shape in two sizes: a picture without a scale cannot tell them apart, a ruler can.
         # the same question helps when two different parts still fit and one is clearly longer
         ask = []
@@ -120,7 +125,7 @@ class Evidence:
                 a, b = (self.parts[i]["size"][0] for i in (top, second))
                 if abs(a - b) > max(2.0, 0.08 * max(a, b)):
                     ask = [second]
-        return dict(state=state, top=top, p=p, gap=gap, second=second, views=n, ask=[top, *ask] if ask else [])
+        return dict(state=state, seen=seen, top=top, p=p, gap=gap, second=second, views=n, ask=[top, *ask] if ask else [])
 
     def reject(self):
         a = self.answer()

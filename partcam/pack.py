@@ -17,7 +17,7 @@ from . import crop, evidence, links, thumbs
 FORMAT = 1
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 # measured on development photos of the sample set, see docs/RESULTS.md; other sets start with the same numbers
-SURE = {"1": 5.5, "2": 5.5, "3": 5.0}
+SURE = {"1": 5.5, "2": 5.5, "3": 5.0, "none": 0.02}
 ABOUT = ("title", "author", "license", "license_url", "source")
 
 
@@ -59,9 +59,10 @@ def shrink(model: bytes, kind: str) -> bytes:
     m = onnx.load_from_string(model)
     new, first = [], []
     axis = {n.input[1]: (1 if n.op_type == "Gemm" and not any(a.name == "transB" and a.i for a in n.attribute) else 0) for n in m.graph.node if n.op_type in ("Conv", "Gemm")}
+    axis |= {n.input[1]: 1 for n in m.graph.node if n.op_type == "MatMul"}
     for t in m.graph.initializer:
         w = numpy_helper.to_array(t)
-        if w.dtype != np.float32 or w.ndim < 2 or w.size < 1000:
+        if w.dtype != np.float32 or w.ndim < 2 or w.size < 1000 or t.name not in axis:
             new.append(t)
             continue
         if kind == "fp16":

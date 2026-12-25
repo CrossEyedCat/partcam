@@ -21,7 +21,7 @@ Readers must accept stored and deflated entries and must refuse a `format` they 
 | `model.input` | side of the square input in pixels |
 | `model.mean`, `model.std` | input = (rgb / 255 - mean) / std, order NCHW, RGB |
 | `model.none` | index of the class "nothing in frame", always after the last part |
-| `sure` | smallest gap for "Sure" with 1, 2 and 3 or more views, see below |
+| `sure` | `1`, `2`, `3`: smallest gap for "Sure" with 1, 2 and 3 or more views; `none`: most "nothing in frame" that "Likely" and "Sure" allow, 0.02 if missing. See below |
 | `parts[]` | in the order of the network outputs |
 
 Every part:
@@ -54,5 +54,6 @@ arithmetic stays float32. On the 240 development photos of the sample set this c
 2. Every view adds the logarithm of its part probabilities, never below log 0.0003. Views whose embeddings have a cosine above 0.9 show the same side and are averaged instead of added (`partcam/evidence.py`).
 3. A measured length adds a penalty for parts of another length. The app asks for it when the best part has a relative of the same shape in another size, or when the second part is still above 0.1 and clearly longer or shorter. Confirmed views of earlier parts add up to 4.
 4. **Sure**: the gap between the best part and the next one, divided by the number of views, reaches `sure`. Identical parts count as one. Confirmed views do not count here, and after "Not this" the answer is never sure. **Likely**: probability above 0.55. Everything else is **not sure yet**.
+5. **No part of the set**: "nothing in frame" of the chosen crop, as a geometric mean over the views, must not be above `sure.none`. Otherwise the answer is never more than "not sure yet".
 
 `tests/evidence_cases.json` holds recorded cases. The Python, JavaScript and Kotlin versions must all reproduce them.

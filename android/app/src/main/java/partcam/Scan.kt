@@ -291,11 +291,12 @@ private fun Answer(m: Model) {
     Head(
         if (own || unsure) null else a.state,
         if (own) "Your choice" else when (a.state) { State.SURE -> "Sure"; State.LIKELY -> "Likely"; State.UNSURE -> "Not sure yet" },
-        if (!unsure) p.name else if (photo) "Show another side" else "Turn it a little",
+        if (!unsure) p.name else if (!a.seen) "Show it closer" else if (photo) "Show another side" else "Turn it a little",
         when {
             own -> "${size(p)} mm"
             a.state == State.SURE -> "${size(p)} mm. $sides"
             a.state == State.LIKELY -> "${size(p)} mm. ${if (now.rejected.isNotEmpty()) "Check the picture" else "One more side will settle it"}"
+            !a.seen -> "It may not be a part of this set"
             photo -> "$fits. Add a photo from another side"
             else -> "$fits this view"
         }, if (unsure) null else p.about?.title)

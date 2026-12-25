@@ -1,6 +1,13 @@
-# Attribution for the evaluation data
+# Attribution for the sample set and the evaluation data
 
-The data itself is not part of this repository; `scripts/download_thingiprint.py` fetches it.
+**In this repository and in the app** (`web/sample/`), not under the MIT licence of the code:
+
+- `thingiprint-80.partcam` holds one small picture (our own render), the name and the size of each of the 80 objects below that are not under the GPL, and a network trained on renders of the 87 objects. Each picture keeps the licence of its model.
+- `photos/` holds 15 ThingiPrint photos of five objects, CC BY 4.0, encoded again as JPEG.
+
+**Only for the experiment with a tuned encoder** (docs/RESULTS.md): 1,680 Thingi10K models, listed with author, licence and source in `docs/finetune_models.csv`. Neither the models nor the tuned weights are published.
+
+**Only for evaluation**, not in this repository; `scripts/download_thingiprint.py` fetches it:
 
 - **ThingiPrint**, revision `233206aa583353b2b8b9175f0e5200942bbc0ff5`, https://huggingface.co/datasets/fanismathioulakis/thingiprint. Mathioulakis et al., *Classifying Novel 3D-Printed Objects without Retraining*, arXiv:2603.07465. Photos: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 - **Meshes and renders**: each keeps the licence of its Thingiverse original, listed below. The meshes come through Thingi10K (Qingnan Zhou and Alec Jacobson, https://github.com/Thingi10K/Thingi10K).

@@ -23,6 +23,16 @@ class Net(private val pack: Pack) : AutoCloseable {
         env.createSession(pack.model, it)
     }
 
+    init { // a broken file must show here, before it replaces the set in use
+        try {
+            val n = pack.input
+            require(run(Pixels(n, n, IntArray(n * n)), listOf(Window(0, 0, n)))[0].z.size == pack.parts.size + 1)
+        } catch (e: Exception) {
+            session.close()
+            throw e
+        }
+    }
+
     fun look(p: Pixels, windows: List<Window>): List<Look> = windows.chunked(4).flatMap { run(p, it) }
 
     private fun run(p: Pixels, windows: List<Window>): List<Look> {

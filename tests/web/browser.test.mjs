@@ -13,8 +13,8 @@ const web = new URL('../../web/', import.meta.url), tmp = mkdtempSync(path.join(
 const photo = n => path.join(web.pathname.replace(/^\/(\w:)/, '$1'), 'sample/photos', n);
 let server, browser;
 
-/** The sample set under another name, with two parts marked as one shape in two sizes. */
-async function secondPack() {
+/** The sample set under another name, with two parts marked as one shape in two sizes. `broken`: its network is noise. */
+async function secondPack(broken = false) {
   const f = readFileSync(new URL('sample/thingiprint-80.partcam', web)), z = unzip(f.buffer.slice(f.byteOffset, f.byteOffset + f.length)), files = [];
   for (const [n, get] of z) {
     let b = await get();
@@ -25,9 +25,10 @@ async function secondPack() {
       j.sure = { 1: 99, 2: 99, 3: 99 };
       b = new TextEncoder().encode(JSON.stringify(j));
     }
+    if (n === 'model.onnx' && broken) b = b.slice(0, 5000);
     files.push([n, b]);
   }
-  const p = path.join(tmp, 'two sizes.partcam');
+  const p = path.join(tmp, broken ? 'broken.partcam' : 'two sizes.partcam');
   writeFileSync(p, Buffer.from(await zip(files).arrayBuffer()));
   return p;
 }
@@ -138,6 +139,21 @@ test('open a second set, length question, remove the set', async () => {
   await p.setInputFiles('#packfile', photo('37966-1.jpg'));
   await p.waitForSelector('text=This is not a .partcam file');
   assert.deepEqual(log, { foreign: [], errors: [] });
+  await c.close();
+});
+
+test('a set with a broken network is refused, the old one goes on', async () => {
+  const { c, p, log } = await open();
+  await p.click('nav a[data-page=sets]');
+  await p.setInputFiles('#packfile', await secondPack(true));
+  await p.waitForSelector('text=The file is damaged');
+  assert.equal(await p.innerText('#title'), 'ThingiPrint 80');
+  assert.equal(await p.locator('[aria-label="Remove Two sizes"]').count(), 0);
+  await p.click('nav a[data-page=scan]');
+  await p.setInputFiles('#files', photo('37384-1.jpg'));
+  await answered(p);
+  assert.match(await p.innerText('#result'), /37384/);
+  assert.deepEqual(log.foreign, []);
   await c.close();
 });
 

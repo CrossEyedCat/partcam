@@ -14,7 +14,7 @@ await Promise.all(Array.from({ length: +tabs }, async () => {
   const info = await p.evaluate(async () => {
     const [{ openPack }, net, photo] = await Promise.all([import('./js/pack.js'), import('./js/net.js'), import('./js/photo.js')]);
     const k = await openPack(await (await fetch('sample/thingiprint-80.partcam')).arrayBuffer());
-    const { threads } = await net.load(await k.model(), k.info.model);
+    const { threads } = await net.load(await k.model(), { ...k.info.model, parts: k.parts.length });
     window.one = async u => {
       const f = await (await fetch(u)).blob(), t = performance.now(), im = await net.photo(f), r = await photo.analyse(im), ms = performance.now() - t;
       im.close();

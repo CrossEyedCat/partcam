@@ -12,7 +12,7 @@ SKIP = {"files.js", "sw.js"}
 
 
 def stamp() -> str:
-    files = sorted(p for p in W.rglob("*") if p.is_file() and p.relative_to(W).as_posix() not in SKIP and p.name not in ("LICENSE", "OFL.txt"))
+    files = sorted(p for p in W.rglob("*") if p.is_file() and p.relative_to(W).as_posix() not in SKIP and p.name not in ("LICENSE", "LICENSE.md", "OFL.txt"))
     h = hashlib.sha256()
     for p in files + [W / "sw.js"]:
         h.update(p.relative_to(W).as_posix().encode() + p.read_bytes())

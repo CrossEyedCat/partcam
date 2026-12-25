@@ -33,7 +33,7 @@ def test_evidence_cases(i):
         a = E.answer(c["camera"])
         assert (a is None) == (want is None)
         if a:
-            assert {k: a[k] for k in ("state", "top", "second", "views", "ask")} == {k: want[k] for k in ("state", "top", "second", "views", "ask")}
+            assert {k: a[k] for k in ("state", "seen", "top", "second", "views", "ask")} == {k: want[k] for k in ("state", "seen", "top", "second", "views", "ask")}
             assert abs(a["p"] - want["p"]) < 1e-5 and abs(a["gap"] - want["gap"]) < 1e-5
 
 

@@ -88,6 +88,23 @@ class FlowTest {
         d.pressBack()
     }
 
+    /** Needs a .partcam file with a broken model.onnx in the Download folder of the device. */
+    @Test
+    fun brokenFile() {
+        val file = InstrumentationRegistry.getArguments().getString("broken")
+        assumeTrue(file != null)
+        tap { text("Sets") }
+        tap { button("Open another .partcam file") }
+        tap { button("Show roots") }
+        tap { text("Downloads") }
+        tap { text(file!!, 15000) }
+        text("The file is damaged", 20000)
+        assertTrue(!d.hasObject(By.desc("Remove Two sizes")))
+        tap { text("Scan") }
+        tap { button("Try part 1") }
+        text("This is it", 20000)
+    }
+
     /** Needs a .partcam file in the Download folder of the device. */
     @Test
     fun openFile() {
@@ -136,7 +153,7 @@ class FlowTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("photo") != null)
         gallery()
         text(InstrumentationRegistry.getArguments().getString("photo")!!, 30000)
-        text("This is it")
+        button("Show photo 1")
         // the person points at the part
         d.wait(Until.findObject(By.descStartsWith("Photo 1.")), 8000).click()
         Thread.sleep(2500)

@@ -70,7 +70,7 @@ class Model(private val app: Application) : AndroidViewModel(app) {
             sets = store.sets()
             val id = store.last
             val own = if (sets.any { it.id == id }) runCatching { store.open(id).use { Pack.open(it) } }.getOrNull() else null
-            use(own ?: store.sample().use { Pack.open(it) })
+            try { use(own ?: sample()) } catch (e: Pack.Companion.Bad) { use(sample()) }
             val j = JSONObject(app.assets.open("sample/photos/photos.json").use { it.readBytes().decodeToString() }).getJSONArray("sets")
             tries = List(j.length()) { i ->
                 val f = j.getJSONObject(i).getJSONArray("files").let { a -> List(a.length()) { a.getString(it) } }
@@ -85,10 +85,14 @@ class Model(private val app: Application) : AndroidViewModel(app) {
     }
 
     /* ---------- sets ---------- */
+    private fun sample() = store.sample().use { Pack.open(it) }
+
+    /** The new network first: if it does not load, the old set stays in use. */
     private fun use(p: Pack) {
+        val next = try { Net(p) } catch (e: Exception) { throw Pack.Companion.Bad("The file is damaged") }
         reset()
         net?.close()
-        net = Net(p)
+        net = next
         val e = Evidence(p.parts, p.sure)
         evidence = e
         found = store.found(p.id)
@@ -101,19 +105,18 @@ class Model(private val app: Application) : AndroidViewModel(app) {
 
     fun open(uri: Uri) = act {
         val p = store.add(app.contentResolver.openInputStream(uri) ?: throw java.io.IOException())
-        sets = store.sets()
-        use(p)
+        try { use(p) } catch (e: Pack.Companion.Bad) { store.remove(p.id); throw e } finally { sets = store.sets() }
         onSets = true
         message = "${p.name} is open"
     }
 
     /** An empty id is the sample set. */
-    fun switchTo(id: String) = act { use(if (id.isEmpty()) store.sample().use { Pack.open(it) } else store.open(id).use { Pack.open(it) }) }
+    fun switchTo(id: String) = act { use(if (id.isEmpty()) sample() else store.open(id).use { Pack.open(it) }) }
 
     fun remove(id: String) = act {
         store.remove(id)
         sets = store.sets()
-        if (pack?.id == id) use(store.sample().use { Pack.open(it) })
+        if (pack?.id == id) use(sample())
     }
 
     /* ---------- pictures ---------- */

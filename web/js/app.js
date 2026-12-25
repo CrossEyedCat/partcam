@@ -38,23 +38,25 @@ async function idOf(buffer) {
   return Array.from(d.slice(0, 8), v => v.toString(16).padStart(2, '0')).join('');
 }
 async function addPack(blob, keep = true) {
-  const buffer = await blob.arrayBuffer(), p = await openPack(buffer), id = await idOf(buffer);
+  const buffer = await blob.arrayBuffer(), p = await openPack(buffer), id = await idOf(buffer), loaded = net.load(await p.model(), conf(p));
+  await loaded.catch(() => { p.close(); throw new Error('The file is damaged'); }); // the old network stays until the new one works
   if (keep) { await store.savePack({ id, name: p.info.name, count: p.parts.length, time: Date.now(), blob: new Blob([buffer]) }); sets = await store.packs(); }
-  await use(id, p);
+  await use(id, p, loaded);
 }
-async function use(id, p) {
+const conf = p => ({ ...p.info.model, parts: p.parts.length });
+async function use(id, p, loaded = null) {
   close(); pack?.close();
   pack = p; packId = id; E = new Evidence(p.parts, p.info.sure);
   try { localStorage.set = id; } catch { /* private mode */ }
   try { found = await store.found(id); } catch { found = []; }
   for (const f of found) for (const e of f.views) E.shots.push({ i: f.part, e });
-  ready = null; boot().catch(() => {});
+  ready = loaded; boot().catch(() => {});
   $('setname').firstElementChild.textContent = p.info.name;
   drawSets(); drawFound(); draw();
 }
 function boot() {
   const p = pack;
-  return ready ??= (async () => { await net.load(await p.model(), { input: p.info.model.input, mean: p.info.model.mean, std: p.info.model.std }); })().catch(e => { ready = null; toast('The recogniser did not start: ' + e.message); throw e; });
+  return ready ??= (async () => { await net.load(await p.model(), conf(p)); })().catch(e => { ready = null; toast('The recogniser did not start: ' + e.message); throw e; });
 }
 async function openFile(f) {
   try { await addPack(f); toast(`${pack.info.name} is open`); location.hash = 'sets'; }
@@ -260,9 +262,9 @@ function drawAnswer(a, b) {
   const counted = photos.filter(q => q.b && !q.b.none).length;
   const sides = a.views === 1 ? (mode === 'photo' && counted > 1 ? `${word(counted)} photos of one side agree` : 'One clear view') : `${word(a.views)} views agree`;
   const chip = own ? 'Your choice' : { sure: 'Sure', likely: 'Likely', unsure: 'Not sure yet' }[a.state];
-  const title = own || a.state !== 'unsure' ? p.name : mode === 'photo' ? 'Show another side' : 'Turn it a little';
+  const title = own || a.state !== 'unsure' ? p.name : !a.seen ? 'Show it closer' : mode === 'photo' ? 'Show another side' : 'Turn it a little';
   const fits = many > 1 ? `${word(many)} parts still fit` : 'No part fits well';
-  const why = own ? `${size(p)} mm` : a.state === 'sure' ? `${size(p)} mm. ${sides}` : a.state === 'likely' ? `${size(p)} mm. ${E.rejected.size ? 'Check the picture' : 'One more side will settle it'}` : mode === 'photo' ? `${fits}. Add a photo from another side` : `${fits} this view`;
+  const why = own ? `${size(p)} mm` : a.state === 'sure' ? `${size(p)} mm. ${sides}` : a.state === 'likely' ? `${size(p)} mm. ${E.rejected.size ? 'Check the picture' : 'One more side will settle it'}` : !a.seen ? 'It may not be a part of this set' : mode === 'photo' ? `${fits}. Add a photo from another side` : `${fits} this view`;
   const cands = [a.top, a.second].filter(i => i !== null), alike = same.filter(i => i !== a.top);
   const tag = i => i === a.top ? (alike.length ? 'Same as ' + alike.map(k => P[k].name).join(', ') : '') : P[a.top].mirror.includes(i) ? 'Mirrored twin' : P[a.top].shape.includes(i) ? 'Other size' : '';
   const key = ['a', chip, title, why, pick, cands, E.length, a.ask, mode].join('|');

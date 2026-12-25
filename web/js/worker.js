@@ -8,10 +8,19 @@ ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (na
 let session = null, conf = null, canvas = null;
 
 async function load({ model, info }) {
-  if (session) await session.release();
-  session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
-  conf = info;
-  await run([new Uint8Array(info.input ** 2 * 3)]);
+  const old = session, before = conf;
+  let next = null;
+  try {
+    next = await ort.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    session = next; conf = info;
+    const [r] = await run([new Uint8Array(info.input ** 2 * 3)]);
+    if (r.z.length !== info.parts + 1) throw new Error('The network does not fit the parts');
+  } catch (e) {
+    session = old; conf = before;
+    if (next) await next.release();
+    throw e;
+  }
+  if (old) await old.release();
   return { threads: ort.env.wasm.numThreads };
 }
 
