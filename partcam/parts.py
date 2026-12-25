@@ -1,9 +1,10 @@
 """Import a folder of meshes: one centred mesh per part, sizes, stable resting poses, warnings.
 
-    python -m partcam.parts <folder with STL/OBJ/3MF/PLY> <out folder>
+    python -m partcam.parts <folder with STL/OBJ/3MF/PLY> <out folder> [processes]
 """
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -44,19 +45,12 @@ def resting_poses(m: trimesh.Trimesh, most: int = 14) -> list[list[float]]:
     return sorted(out, key=lambda p: -p[3])[:most] or [[0, 0, -1, 1]]
 
 
-def import_folder(src, out) -> list[dict]:
-    src, out = Path(src), Path(out)
-    (out / "mesh").mkdir(parents=True, exist_ok=True)
-    parts = []
-    for f in sorted(p for p in src.rglob("*") if p.suffix.lower() in EXT):
-        warn = []
-        try:
-            m = trimesh.load(f, force="mesh")
-            if len(m.faces) < 4 or not np.isfinite(m.vertices).all() or max(m.extents) <= 0:
-                raise ValueError("no usable surface")
-        except Exception as e:
-            print(f"skipped {f.name}: {e}")
-            continue
+def import_file(f: Path, k: str, out: Path) -> dict | None:
+    warn = []
+    try:
+        m = trimesh.load(f, force="mesh")
+        if len(m.faces) < 4 or not np.isfinite(m.vertices).all() or max(m.extents) <= 0:
+            raise ValueError("no usable surface")
         m, copies = one_piece(m)
         if copies > 1:
             warn.append(f"{copies} loose copies, one kept")
@@ -65,16 +59,34 @@ def import_folder(src, out) -> list[dict]:
         if max(m.extents) < 1 or max(m.extents) > 2000:
             warn.append("check units, millimetres expected")
         m.apply_translation(-m.bounds.mean(0))
-        k = f.stem
-        while any(p["k"] == k for p in parts):
-            k += "_"
-        np.savez(out / "mesh" / f"{k}.npz", v=m.vertices.astype("f4"), f=m.faces.astype("i4"))
         box = sorted((float(x) for x in m.bounding_box_oriented.primitive.extents), reverse=True)
-        parts.append(dict(k=k, size=[round(x, 1) for x in box], volume=round(abs(float(m.volume)), 1), faces=len(m.faces), copies=copies, rest=resting_poses(m), warn=warn))
+        rest = resting_poses(m)
+    except Exception as e:
+        print(f"skipped {f.name}: {e}")
+        return None
+    np.savez(out / "mesh" / f"{k}.npz", v=m.vertices.astype("f4"), f=m.faces.astype("i4"))
+    return dict(k=k, size=[round(x, 1) for x in box], volume=round(abs(float(m.volume)), 1), faces=len(m.faces), copies=copies, rest=rest, warn=warn)
+
+
+def import_folder(src, out, jobs: int = 1) -> list[dict]:
+    src, out = Path(src), Path(out)
+    (out / "mesh").mkdir(parents=True, exist_ok=True)
+    files, names = sorted(p for p in src.rglob("*") if p.suffix.lower() in EXT), []
+    for f in files:
+        k = f.stem
+        while k in names:
+            k += "_"
+        names.append(k)
+    if jobs > 1:
+        with ProcessPoolExecutor(jobs) as ex:
+            parts = list(ex.map(import_file, files, names, [out] * len(files), chunksize=4))
+    else:
+        parts = [import_file(f, k, out) for f, k in zip(files, names)]
+    parts = [p for p in parts if p]
     (out / "parts.json").write_text(json.dumps(parts, indent=0))
     return parts
 
 
 if __name__ == "__main__":
-    P = import_folder(sys.argv[1], sys.argv[2])
+    P = import_folder(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1)
     print(len(P), "parts;", sum(bool(p["warn"]) for p in P), "with warnings")

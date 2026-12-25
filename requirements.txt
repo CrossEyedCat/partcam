@@ -11,4 +11,6 @@ networkx
 moderngl>=5.12
 PyOpenGL>=3.1.7
 psutil
+onnx>=1.17
+onnxruntime>=1.20
 pytest

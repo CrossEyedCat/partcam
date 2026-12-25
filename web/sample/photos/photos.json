@@ -1,0 +1,47 @@
+{
+ "credit": "Photos: ThingiPrint, Mathioulakis et al., CC BY 4.0, re-encoded as JPEG",
+ "source": "https://huggingface.co/datasets/fanismathioulakis/thingiprint",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "sets": [
+  {
+   "part": "37880",
+   "files": [
+    "37880-1.jpg",
+    "37880-2.jpg",
+    "37880-3.jpg"
+   ]
+  },
+  {
+   "part": "37743",
+   "files": [
+    "37743-1.jpg",
+    "37743-2.jpg",
+    "37743-3.jpg"
+   ]
+  },
+  {
+   "part": "37966",
+   "files": [
+    "37966-1.jpg",
+    "37966-2.jpg",
+    "37966-3.jpg"
+   ]
+  },
+  {
+   "part": "37304",
+   "files": [
+    "37304-1.jpg",
+    "37304-2.jpg",
+    "37304-3.jpg"
+   ]
+  },
+  {
+   "part": "37384",
+   "files": [
+    "37384-1.jpg",
+    "37384-2.jpg",
+    "37384-3.jpg"
+   ]
+  }
+ ]
+}
