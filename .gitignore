@@ -23,3 +23,4 @@ node_modules/
 /android/local.properties
 *.jks
 *.keystore
+*.stackdump
