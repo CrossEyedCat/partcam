@@ -35,14 +35,14 @@ FILLS = {"asis": ["asis"], "cut": ["grey", "black"]}
 
 
 class Retrieval:
-    def __init__(self, tag=""):
-        self.tag = tag
+    def __init__(self, tag="", lib="render"):
+        self.tag, self.lib = tag, lib
 
     def families(self):
         return {f"{rule}|{inp}": [dict(rule=rule, how=h, size=s, desc=d) for s, d in SETTINGS for h in FILLS[inp]] for inp in ("asis", "cut") for rule in ("mean", "best")}
 
     def scores(self, part, c):
-        lib, ly = embedding("render", c["how"], c["size"], c["desc"], self.tag)
+        lib, ly = embedding(self.lib, c["how"], c["size"], c["desc"], self.tag)
         q, y = embedding(part, c["how"], c["size"], c["desc"], self.tag)
         return retrieval_scores(q, lib, ly, c["rule"]), y
 
@@ -54,7 +54,7 @@ class Trained:
         self.tag = tag
 
     def families(self):
-        return {"asis": [dict(how="asis")], "cut": [dict(how="grey"), dict(how="black")]}
+        return {"asis": [dict(how="asis")], "zoom": [dict(how="zoom")], "cut": [dict(how="grey"), dict(how="black")]}
 
     def scores(self, part, c):
         z = np.load(RUNS / f"scores/{self.tag}_{part}_{c['how']}.npz")
@@ -64,6 +64,8 @@ class Trained:
 def method(name):
     if name == "retrieval":
         return Retrieval()
+    if name == "retrieval_own":
+        return Retrieval(lib="own")
     kind, tag = name.split(":", 1)  # retrieval:<tag> for fine-tuned encoders, trained:<tag> for classifiers
     return Retrieval("_" + tag) if kind == "retrieval" else Trained(tag)
 

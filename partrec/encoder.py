@@ -29,4 +29,4 @@ def describe(model, x: torch.Tensor) -> dict[str, np.ndarray]:
     t = model.forward_features(x)
     n = torch.nn.functional.normalize
     c, p = n(t[:, 0], dim=1), n(t[:, model.num_prefix_tokens :].mean(1), dim=1)
-    return {"cls": c.numpy(), "cls+mean": n(torch.cat([c, p], 1), dim=1).numpy()}
+    return {"cls": c.cpu().numpy(), "cls+mean": n(torch.cat([c, p], 1), dim=1).cpu().numpy()}

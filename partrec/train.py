@@ -46,7 +46,17 @@ def train(folder, prefix, out, dev="cuda", colours=("#f2f2f2",), steps=None, bat
     lr = 1e-3 * (B / 256) ** 0.5
     op = torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=0.03)
     sch = torch.optim.lr_scheduler.OneCycleLR(op, lr, total_steps=steps, pct_start=0.15)
-    t, i, hit, tot, losses = time.time(), 0, 0, 0, []
+    t, i, hit, tot, losses, ck = time.time(), 0, 0, 0, [], Path(f"{out}.ckpt")
+    if ck.exists():
+        c = torch.load(ck, weights_only=True)
+        if c["steps"] == steps and c["batch"] == B:
+            m.load_state_dict(c["model"]), op.load_state_dict(c["op"]), sch.load_state_dict(c["sch"])
+            i = c["i"]
+            print("resumed at step", i, flush=True)
+
+    def save():
+        torch.save(dict(model=m.state_dict(), op=op.state_dict(), sch=sch.state_dict(), i=i, steps=steps, batch=B), ck)
+
     while i < steps:
         for x, y in data.epoch(B, rng):
             with torch.no_grad():
@@ -65,9 +75,15 @@ def train(folder, prefix, out, dev="cuda", colours=("#f2f2f2",), steps=None, bat
             if i % 200 == 0 or i == steps:
                 print(f"step {i} of {steps}  loss {np.mean(losses[-200:]):.3f}  acc {hit / tot:.3f}  {time.time() - t:.0f} s", flush=True)
                 hit = tot = 0
+            if d.type == "cuda" and i % 100 == 0 and device.others_need_gpu():
+                save()
+                raise SystemExit(f"another program needs the GPU: saved at step {i}, run the same command to go on")
+            if i % 500 == 0:
+                save()
             if i >= steps:
                 break
     torch.save(dict(model={k: v.cpu() for k, v in m.state_dict().items()}, parts=[p["k"] for p in parts], input=data.x.shape[1]), out)
+    ck.unlink(missing_ok=True)
     if d.type == "cuda":
         print(f"peak GPU memory {torch.cuda.max_memory_allocated() / 2**30:.1f} GB, batch {B}")
     return losses
@@ -76,6 +92,6 @@ def train(folder, prefix, out, dev="cuda", colours=("#f2f2f2",), steps=None, bat
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("folder"), a.add_argument("prefix"), a.add_argument("out")
-    a.add_argument("--device", default="cuda"), a.add_argument("--colours", default="#f2f2f2"), a.add_argument("--steps", type=int)
+    a.add_argument("--device", default="cuda"), a.add_argument("--colours", default="#f2f2f2"), a.add_argument("--steps", type=int), a.add_argument("--batch", type=int), a.add_argument("--seed", type=int, default=0)
     v = a.parse_args()
-    train(v.folder, v.prefix, v.out, v.device, v.colours.split(","), v.steps)
+    train(v.folder, v.prefix, v.out, v.device, v.colours.split(","), v.steps, v.batch, seed=v.seed)

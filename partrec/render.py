@@ -189,7 +189,7 @@ void main(){ vec3 n; if(gr==1) n=vec3(0,0,1); else { n=normalize(cross(dFdx(w),d
 
 
 class GL:
-    """OpenGL backend. NOT RUN YET in this repository: it needs a free GPU."""
+    """OpenGL backend. Needs a GPU."""
 
     def __init__(self, parts):
         import moderngl

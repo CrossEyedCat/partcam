@@ -16,6 +16,11 @@ Choices open on the development split, fixed before the first accuracy was compu
 
 Ties on the development split are broken in this order: smaller input, simpler descriptor, mean vector before best view, photo as is before cut-out.
 
+### Added before the first accuracy was computed: the trained classifier and a second library
+- **Trained classifier** (the partcam recipe): ResNet18 trained on 768 own renders per object, never on photos, no extra renders for classes that go wrong. Inputs compared: whole photo; cut-out (fill grey or black); *zoom*, which looks at four centre crops (1, 0.72, 0.5, 0.34 of the frame) and keeps the surest one, as the partcam page does. Scores are log-probabilities over the objects, not lower than log 0.0003, as on that page. The training length was fixed beforehand; one run, one seed.
+- **Retrieval with own renders**: the same matching rules, inputs and choices as above, but the library is the same 768 renders per object that the classifier is trained on, drawn as a plain light part on white (photo as is) or on the fill (cut-out). This separates the effect of training from the effect of a larger library.
+- The two libraries differ in number (24 or 768), poses (two rings or random) and look (dark grey or light), so retrieval with the shipped renders is reported as its own method.
+
 ## Numbers
 - Top-1 and top-5 for one photo, over all test photos.
 - Top-1 and top-5 for 2, 3, 4 and 6 different photos of the same object. Scores are averaged over the photos. For each object 200 random subsets are drawn with a fixed seed; objects with too few test photos for a given count are left out of that count, and the number of objects is reported.
