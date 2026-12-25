@@ -169,7 +169,7 @@ test('camera', async () => {
   await p.waitForSelector('text=Next part');
   await p.click('nav a[data-page=sets]');
   await shot(p, 'site-phone-set');
-  assert.equal(await p.evaluate(() => document.querySelector('#video').srcObject), null);
+  await p.waitForFunction(() => document.querySelector('#video').srcObject === null, null, { timeout: 5000 }); // the camera is off on the other page
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
   assert.deepEqual(log, { foreign: [], errors: [] });
   await c.close();

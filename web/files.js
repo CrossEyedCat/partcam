@@ -1,4 +1,4 @@
-const VERSION = 'a8ce5a3a14f7';
+const VERSION = '245df7332cf0';
 const BIG = {
  "sample/thingiprint-80.partcam": "b7d3724207d8",
  "vendor/ort/ort-wasm-simd-threaded.wasm": "4b884c203b0f"
