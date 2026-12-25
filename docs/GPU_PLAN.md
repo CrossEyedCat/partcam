@@ -1,6 +1,6 @@
 # Runs that need a GPU
 
-Nothing here has been run on a GPU yet. The code paths were tested on CPU with 3 tiny shapes and the software renderer; the OpenGL renderer has not been run in this repository. Every CUDA run checks the free memory first and stops if another program holds it. Batch sizes follow the free memory, with a cap that fits 8 GB cards. Renders stay on disk or in RAM, not on the GPU.
+Run A was done on 2026-12-25, see `docs/RESULTS.md`; its table below shows the estimates made before. Run B has not been started; its code was tested on CPU with 3 tiny shapes only. Every CUDA run checks the free memory first and stops if another program holds it. Batch sizes follow the free memory, with a cap that fits 8 GB cards. Renders stay on disk or in RAM, not on the GPU.
 
 ## A. Classifier trained on renders of the target parts
 Import, render, train, score with the protocol. 87 ThingiPrint objects.
