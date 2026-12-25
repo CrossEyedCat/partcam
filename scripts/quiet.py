@@ -6,7 +6,7 @@ import runpy
 import sys
 
 sys.path.insert(0, ".")
-from partrec.cpu import be_nice
+from partcam.cpu import be_nice
 
 be_nice()
 sys.argv = sys.argv[1:]

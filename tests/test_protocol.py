@@ -1,6 +1,6 @@
 import numpy as np
 
-from partrec import protocol as P
+from partcam import protocol as P
 
 
 def test_split_is_stable_and_disjoint():

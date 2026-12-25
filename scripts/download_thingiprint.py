@@ -20,7 +20,7 @@ REPO = "fanismathioulakis/thingiprint"
 REVISION = "233206aa583353b2b8b9175f0e5200942bbc0ff5"
 BASE = f"https://huggingface.co/datasets/{REPO}/resolve/{REVISION}/"
 TREE = f"https://huggingface.co/api/datasets/{REPO}/tree/{REVISION}?recursive=true&limit=1000"
-UA = {"User-Agent": "part-recognizer-dataset-script"}
+UA = {"User-Agent": "partcam-dataset-script"}
 
 
 def get(url, tries=6):

@@ -1,6 +1,6 @@
 """Train a ResNet18 classifier (all parts + "nothing in frame") on layered renders.
 
-    python -m partrec.train <parts folder> <render prefix> <out.pt> [--device cuda|cpu] [--colours "#f2f2f2,#202020"] [--steps N]
+    python -m partcam.train <parts folder> <render prefix> <out.pt> [--device cuda|cpu] [--colours "#f2f2f2,#202020"] [--steps N]
 """
 import argparse
 import json

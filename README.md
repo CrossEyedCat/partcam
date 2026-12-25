@@ -1,4 +1,4 @@
-# Part Recognizer
+# partcam
 
 Names a physical part from a photo, given only the 3D models of the parts. No labelled photos are needed.
 
@@ -9,7 +9,7 @@ Names a physical part from a photo, given only the 3D models of the parts. No la
 - `docs/RESULTS.md` measured numbers and what was not tested
 - `docs/GPU_PLAN.md` runs that need a GPU: commands, estimates, model sources
 - `docs/ATTRIBUTION.md` authors and licences of the evaluation data
-- `partrec/` library: import of mesh folders, renderer, training, fine-tuning, retrieval, evaluation
+- `partcam/` library: import of mesh folders, renderer, training, fine-tuning, retrieval, evaluation
 
 ## Setup
 Python 3.11 or newer.
@@ -23,8 +23,8 @@ Python 3.11 or newer.
 ## Reproduce the search baseline
 
     python scripts/embed.py <dev|render|test|aux> <asis|grey|black> <224|336>
-    python -m partrec.evaluate choose retrieval
-    python -m partrec.evaluate test retrieval
+    python -m partcam.evaluate choose retrieval
+    python -m partcam.evaluate test retrieval
 
 `scripts/quiet.py` runs any module at the lowest priority on at most half of the CPU, without the GPU.
 

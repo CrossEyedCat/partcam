@@ -8,7 +8,7 @@ import pytest
 import torch
 import trimesh
 
-from partrec import finetune, parts, render, train
+from partcam import finetune, parts, render, train
 
 
 @pytest.fixture(scope="module")

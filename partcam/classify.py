@@ -1,6 +1,6 @@
-"""Scores of a trained classifier in the format of partrec.evaluate.
+"""Scores of a trained classifier in the format of partcam.evaluate.
 
-    python -m partrec.classify <model.pt> <tag> <render-free part: dev|test|aux> [cpu|cuda]
+    python -m partcam.classify <model.pt> <tag> <render-free part: dev|test|aux> [cpu|cuda]
 """
 import sys
 from pathlib import Path

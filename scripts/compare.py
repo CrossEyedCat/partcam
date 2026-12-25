@@ -10,8 +10,8 @@ import sys
 sys.path.insert(0, ".")
 import numpy as np
 
-from partrec import data, protocol as P
-from partrec.evaluate import method
+from partcam import data, protocol as P
+from partcam.evaluate import method
 
 title = {r["thingi10k_file_id"]: r["title"] for r in csv.DictReader(open("data/thingiprint/ThingiPrint_CAD/object_metadata.csv", encoding="utf-8-sig"))}
 objs, S = data.objects(), {}

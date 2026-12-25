@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path[:0] = [".", "scripts"]
 from download_thingiprint import get
 
-from partrec.encoder import SHA256, SOURCE, WEIGHTS
+from partcam.encoder import SHA256, SOURCE, WEIGHTS
 
 p = Path(WEIGHTS)
 if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != SHA256:

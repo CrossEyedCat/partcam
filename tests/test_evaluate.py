@@ -1,6 +1,6 @@
 import numpy as np
 
-from partrec import evaluate as E
+from partcam import evaluate as E
 
 
 def test_matching_rules():

@@ -4,14 +4,14 @@ import sys
 import time
 
 sys.path.insert(0, ".")
-from partrec.cpu import be_nice
+from partcam.cpu import be_nice
 
 threads = be_nice()
 import numpy as np
 import torch
 
-from partrec import data, encoder, images
-from partrec.evaluate import embedding, retrieval_scores
+from partcam import data, encoder, images
+from partcam.evaluate import embedding, retrieval_scores
 
 torch.set_num_threads(threads)
 ch = json.load(open("runs/choice_retrieval.json"))

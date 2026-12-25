@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from partrec.cpu import be_nice
+from partcam.cpu import be_nice
 
 part, how, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
 dev = sys.argv[4] if len(sys.argv) > 4 else "cpu"
@@ -21,7 +21,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from partrec import data, device, encoder, images
+from partcam import data, device, encoder, images
 
 torch.set_num_threads(threads)
 cv2.setNumThreads(1)

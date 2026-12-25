@@ -5,11 +5,11 @@ Run A was done on 2026-12-25, see `docs/RESULTS.md`; its table below shows the e
 ## A. Classifier trained on renders of the target parts
 Import, render, train, score with the protocol. 87 ThingiPrint objects.
 
-    python -m partrec.parts data/thingiprint/ThingiPrint_CAD/meshes runs/tp
-    python -m partrec.render runs/tp 66816 11 runs/tp_r gl
-    python -m partrec.train runs/tp runs/tp_r runs/tp_resnet.pt
-    python -m partrec.classify runs/tp_resnet.pt resnet dev      # then: choose trained:resnet
-    python -m partrec.classify runs/tp_resnet.pt resnet test     # and aux, once
+    python -m partcam.parts data/thingiprint/ThingiPrint_CAD/meshes runs/tp
+    python -m partcam.render runs/tp 66816 11 runs/tp_r gl
+    python -m partcam.train runs/tp runs/tp_r runs/tp_resnet.pt
+    python -m partcam.classify runs/tp_resnet.pt resnet dev      # then: choose trained:resnet
+    python -m partcam.classify runs/tp_resnet.pt resnet test     # and aux, once
 
 The mesh folder holds only objects with an open licence.
 
@@ -22,9 +22,9 @@ The mesh folder holds only objects with an open licence.
 ## B. One-time contrastive fine-tuning of DINOv2 ViT-S/14
 Learns on unrelated models once; new parts then need only renders, no training. The ThingiPrint paper (arXiv:2603.07465) reports 61.8 % top-1 for DINOv2 ViT-B/14 as is and 76.5 % after this kind of fine-tuning, on all 100 objects with mean vectors. We use the smaller ViT-S/14, so expect other numbers. Positive pairs here are different poses of one object, as in the paper's rotation-invariant variant.
 
-    python -m partrec.parts <unrelated models> runs/ft
-    python -m partrec.render runs/ft 48000 21 runs/ft_r gl
-    python -m partrec.finetune runs/ft runs/ft_r runs/dino_ft.pt --exclude data/thingiprint/allowed_objects.json
+    python -m partcam.parts <unrelated models> runs/ft
+    python -m partcam.render runs/ft 48000 21 runs/ft_r gl
+    python -m partcam.finetune runs/ft runs/ft_r runs/dino_ft.pt --exclude data/thingiprint/allowed_objects.json
     python scripts/embed.py dev asis 224 runs/dino_ft.pt ft      # and the other settings, then: choose retrieval:ft
 
 | | Estimate | Basis |

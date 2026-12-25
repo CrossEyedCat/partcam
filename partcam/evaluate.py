@@ -1,7 +1,7 @@
 """Shared evaluation for every method. A method is a set of named score matrices (photos x objects) per split.
 
-    python -m partrec.evaluate choose retrieval      pick settings on the development split -> runs/choice_retrieval.json
-    python -m partrec.evaluate test retrieval        score test and second-printer photos once -> runs/result_retrieval.json
+    python -m partcam.evaluate choose retrieval      pick settings on the development split -> runs/choice_retrieval.json
+    python -m partcam.evaluate test retrieval        score test and second-printer photos once -> runs/result_retrieval.json
 """
 import json
 import sys
@@ -48,7 +48,7 @@ class Retrieval:
 
 
 class Trained:
-    """Log-probabilities written by partrec.classify: runs/scores/<tag>_<part>_<how>.npz"""
+    """Log-probabilities written by partcam.classify: runs/scores/<tag>_<part>_<how>.npz"""
 
     def __init__(self, tag):
         self.tag = tag

@@ -2,13 +2,13 @@
 import sys
 
 sys.path.insert(0, ".")
-from partrec.cpu import be_nice
+from partcam.cpu import be_nice
 
 be_nice()
 import numpy as np
 from PIL import Image
 
-from partrec import data, images
+from partcam import data, images
 
 paths, y = data.items("dev")
 off, step = int(sys.argv[2]), int(sys.argv[3])

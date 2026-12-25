@@ -4,7 +4,7 @@ Two different renders of one object are a positive pair: one photo-like (random 
 the library. All other objects in the batch are negatives. Evaluation objects must not be in the training folder; `--exclude`
 takes a JSON list of names and the run stops if one of them is found.
 
-    python -m partrec.finetune <parts folder> <render prefix> <out.pt> --exclude data/thingiprint/allowed_objects.json
+    python -m partcam.finetune <parts folder> <render prefix> <out.pt> --exclude data/thingiprint/allowed_objects.json
 """
 import argparse
 import json

@@ -1,6 +1,6 @@
 """Import a folder of meshes: one centred mesh per part, sizes, stable resting poses, warnings.
 
-    python -m partrec.parts <folder with STL/OBJ/3MF/PLY> <out folder>
+    python -m partcam.parts <folder with STL/OBJ/3MF/PLY> <out folder>
 """
 import json
 import sys

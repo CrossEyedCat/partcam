@@ -4,7 +4,7 @@ The colour, background and exposure are mixed later, during training. Two backen
   gl    OpenGL with shadow maps, hundreds of images per second, needs a GPU
   soft  point splatting in numpy, seconds per image; for tests on machines without a free GPU
 
-    python -m partrec.render <parts folder> <number> <seed> <out prefix> [gl|soft]
+    python -m partcam.render <parts folder> <number> <seed> <out prefix> [gl|soft]
 """
 import json
 import math
