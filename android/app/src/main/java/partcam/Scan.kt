@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -71,6 +72,7 @@ private fun word(n: Int) = WORDS.getOrNull(n) ?: n.toString()
 fun mm(v: Double) = Math.round(v * 10).let { if (it % 10 == 0L) "${it / 10}" else "${it / 10}.${it % 10}" }
 fun size(p: Part) = p.size.joinToString(" × ") { if (it < 9.95) mm(it) else Math.round(it).toString() }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ScanPage(m: Model, pickPhotos: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     if (m.mode == Mode.IDLE) return@BoxWithConstraints Start(m, pickPhotos)
@@ -78,7 +80,7 @@ fun ScanPage(m: Model, pickPhotos: () -> Unit) = BoxWithConstraints(Modifier.fil
         Stage(m, pickPhotos, Modifier.weight(1.2f).fillMaxHeight(), 16.dp)
         Column(Modifier.weight(1f).fillMaxHeight().background(Color.White).statusBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp, 18.dp)) { Answer(m) }
     } else {
-        val h = (maxHeight - 372.dp).coerceIn(maxHeight * .42f, maxHeight * .62f) // the answer with its buttons fits below
+        val h = (maxHeight - 372.dp).coerceIn(maxHeight * (if (WindowInsets.isImeVisible) .25f else .42f), maxHeight * .62f) // the answer with its buttons fits below
         Stage(m, pickPhotos, Modifier.fillMaxWidth().height(h), 42.dp)
         Column(Modifier.fillMaxWidth().padding(top = h - 28.dp).fillMaxHeight().clip(RoundedCornerShape(28.dp, 28.dp)).background(Color.White).verticalScroll(rememberScrollState()).padding(20.dp, 18.dp)) { Answer(m) }
     }
@@ -344,16 +346,16 @@ private fun Length(m: Model, parts: List<Part>, two: List<Int>) {
             val p = parts[i]
             val on = m.chosen == i
             val shape = RoundedCornerShape(20.dp)
-            Column(Modifier.weight(1f).clip(shape).background(Tile).then(if (on) Modifier.border(3.dp, Blue, shape) else Modifier).clickable(role = Role.RadioButton) { m.size(i) }.semantics { selected = on }.padding(10.dp, 14.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
-                Box(Modifier.height(92.dp), Alignment.BottomCenter) { Picture(p, Modifier.size((92 * p.pictureMm / span).dp)) }
+            Column(Modifier.weight(1f).clip(shape).background(Tile).then(if (on) Modifier.border(3.dp, Blue, shape) else Modifier).clickable(role = Role.RadioButton) { m.size(i) }.semantics { selected = on }.padding(10.dp, 10.dp), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+                Box(Modifier.height(72.dp), Alignment.BottomCenter) { Picture(p, Modifier.size((72 * p.pictureMm / span).dp)) }
                 Text("${mm(p.size[0])} mm", style = type(24, 700, 1.0))
                 Text(p.name, color = Grey, style = type(14), textAlign = TextAlign.Center)
             }
         }
     }
-    Row(Modifier.padding(vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Text("Or type what you measured", Modifier.weight(1f), style = type(15, 500))
-        OutlinedTextField(m.typed, m::type, Modifier.width(112.dp).semantics { contentDescription = "Length in millimetres" }, textStyle = type(17), placeholder = { Text("mm", style = type(17)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(14.dp))
+        OutlinedTextField(m.typed, m::type, Modifier.width(112.dp).semantics { contentDescription = "Length in millimetres" }, textStyle = type(17), placeholder = { Text("mm", style = type(17)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), shape = RoundedCornerShape(14.dp))
     }
     val c = m.chosen
     val v = m.measured

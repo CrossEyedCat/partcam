@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun App(m: Model) {
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(Model.MOST_PHOTOS)) { m.photos(it) }
@@ -32,14 +33,16 @@ fun App(m: Model) {
     BackHandler(m.onSets) { m.onSets = false }
     BackHandler(!m.onSets && m.mode != Mode.IDLE) { if (m.asking != null) m.back() else m.close() }
     Box(Modifier.fillMaxSize().background(Color.White)) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (m.onSets) SetsPage(m) { file.launch(arrayOf("*/*")) } else ScanPage(m, pickPhotos)
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
-            Row(Modifier.fillMaxWidth().background(Color.White).navigationBarsPadding().padding(horizontal = 48.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
-                Tab("Scan", Icons.scan, !m.onSets, Modifier.weight(1f)) { m.onSets = false }
-                Tab("Sets", Icons.box, m.onSets, Modifier.weight(1f)) { if (m.mode == Mode.CAMERA) m.close(); m.onSets = true }
+            if (!WindowInsets.isImeVisible) {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
+                Row(Modifier.fillMaxWidth().background(Color.White).navigationBarsPadding().padding(horizontal = 48.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
+                    Tab("Scan", Icons.scan, !m.onSets, Modifier.weight(1f)) { m.onSets = false }
+                    Tab("Sets", Icons.box, m.onSets, Modifier.weight(1f)) { if (m.mode == Mode.CAMERA) m.close(); m.onSets = true }
+                }
             }
         }
         m.message?.let { t ->
