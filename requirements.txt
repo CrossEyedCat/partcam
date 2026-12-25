@@ -1,0 +1,14 @@
+numpy>=2.0
+torch>=2.5
+torchvision>=0.20
+timm>=1.0.20
+safetensors
+opencv-python>=4.10
+pillow>=11
+scipy>=1.14
+trimesh>=4.5
+networkx
+moderngl>=5.12
+PyOpenGL>=3.1.7
+psutil
+pytest
