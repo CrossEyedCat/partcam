@@ -39,7 +39,7 @@ def photo(p):
     return images.square(im, size, k, fill=fill), k is not None and not k.any()
 
 
-def own_batches(B=128):
+def own_batches(B=64):
     """A light part, cropped like a cut-out photo, on white (as is) or on the fill."""
     X = np.load("runs/tp_r_x.npy", mmap_mode="r")
     back = 255 if how == "asis" else fill
