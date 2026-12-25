@@ -12,6 +12,8 @@ Written and committed before any accuracy was computed. Every method is measured
 ## Methods compared for retrieval
 Two matching rules (best single view, one mean vector per object) times two inputs (photo as is, part cut out). For each of the four the descriptor and input size are chosen on the development split. The combination with the best development top-1 is the *primary* one; the other three are reported for comparison.
 
+Choices open on the development split, fixed before the first accuracy was computed: descriptor (class token; class token joined with the mean patch token), input size (224; 336) and, for cut-outs, the fill behind the part in photos and renders (grey 128; black). Photo as is uses the renders as shipped, on white. The cut-out method itself (`partrec/images.py`) was tuned by eye on development photos: it needs no network, assumes a plain background and a white or light part, and removes the fingers that hold it.
+
 Ties on the development split are broken in this order: smaller input, simpler descriptor, mean vector before best view, photo as is before cut-out.
 
 ## Numbers
