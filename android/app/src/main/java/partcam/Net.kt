@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
 
 /** The network of one set. Not thread safe: the model uses it from one thread. */
 class Net(private val pack: Pack) : AutoCloseable {
-    private val env = OrtEnvironment.getEnvironment()
+    private val env = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
     private val session: OrtSession = OrtSession.SessionOptions().use {
         it.setIntraOpNumThreads((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4))
         env.createSession(pack.model, it)
@@ -64,7 +64,7 @@ object Photo {
     /** Decode the right way up, at most `most` pixels wide or high. */
     fun open(open: () -> InputStream?, most: Int = 1600): Bitmap? {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        open()?.use { BitmapFactory.decodeStream(it, null, o) } ?: return null
+        (open() ?: return null).use { BitmapFactory.decodeStream(it, null, o) } // only the size, so the result is null
         val big = max(o.outWidth, o.outHeight)
         if (big <= 0) return null
         o.inJustDecodeBounds = false

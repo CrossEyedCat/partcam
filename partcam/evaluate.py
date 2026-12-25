@@ -66,8 +66,8 @@ def method(name):
         return Retrieval()
     if name == "retrieval_own":
         return Retrieval(lib="own")
-    kind, tag = name.split(":", 1)  # retrieval:<tag> for fine-tuned encoders, trained:<tag> for classifiers
-    return Retrieval("_" + tag) if kind == "retrieval" else Trained(tag)
+    kind, tag = name.split(":", 1)  # retrieval:<tag> and retrieval_own:<tag> for fine-tuned encoders, trained:<tag> for classifiers
+    return Trained(tag) if kind == "trained" else Retrieval("_" + tag, "own" if kind == "retrieval_own" else "render")
 
 
 def thresholds(s, y):
